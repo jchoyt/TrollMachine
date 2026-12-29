@@ -10,6 +10,8 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Random;
+import java.util.regex.Pattern;
 
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.Bukkit;
@@ -20,9 +22,15 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 
 public class PlayerChatListener implements Listener {
+
+    private static final Pattern HELP = Pattern.compile("\\bhelp\\b", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+    private static final int HELP_TICKS = 5 * 20;
 
     private TrollMachine plugin = null;
     private Logger logger = null;
@@ -68,6 +76,24 @@ public class PlayerChatListener implements Listener {
         if(message.toLowerCase().contains("@kelly")){
             plugin.asyncBroadcast("...also paging @alsokelly", 20L);
         }
+    }
+
+    static boolean shouldGrantHelp(String message, boolean guaranteed, Random random) {
+        return HELP.matcher(message).find() && (guaranteed || random.nextDouble() < 0.05);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHelp(AsyncPlayerChatEvent event) {
+        Player player = event.getPlayer();
+        if (!shouldGrantHelp(event.getMessage(), plugin.kaitlynUuid.equals(player.getUniqueId()), plugin.random)) {
+            return;
+        }
+
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) {
+                player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, HELP_TICKS, 0));
+            }
+        });
     }
 
     @EventHandler

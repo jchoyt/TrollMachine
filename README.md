@@ -4,6 +4,10 @@ A Bukkit/Spigot/Paper Minecraft plugin providing various non-game-changing
 interruptions (`/troll`, `/8ball`, `/cookie`, `/joke`, random death messages,
 sleep messages, and ManHunt integration).
 
+A chat message containing the word `help` has a 5% chance of granting the
+sender five seconds of Regeneration I. The player identified by
+`kaitlynUuid` always receives it when asking for help.
+
 ## Building
 
 Requires JDK 25 (a compatible Gradle toolchain is picked automatically if one
